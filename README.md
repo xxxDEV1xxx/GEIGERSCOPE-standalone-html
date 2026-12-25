@@ -1,135 +1,184 @@
 # GEIGERSCOPE-standalone-html
-```text
-CTW GEIGER SCOPE SCIENTIFIC USE LICENSE, Version 1.0
-Copyright (c) 2026 Christopher T. Williams. All rights reserved.
+# CTW GEIGER SCOPE
+### Unified Geiger Radiation Monitoring & Scientific Data Platform
 
-1. SCOPE. "Software" means the source code, pages, scripts and documentation
-in this package that the copyright holder owns. "Licensor" means Christopher
-T. Williams. Third-party libraries, fonts, sounds and images are excluded and
-remain under their owners' terms.
+**Copyright © 2026 Christopher T. Williams. All rights reserved.**
 
-2. ACCEPTANCE. Using, copying, modifying or distributing the Software means
-you accept this License. Without acceptance you have no right to do so.
+CTW Geiger Scope is an integrated scientific monitoring platform combining Geiger radiation detection, live data visualization, structured event recording, and tamper-evident logging.
 
-3. PERMITTED USE. Licensor grants you a limited, non-exclusive, royalty-free,
-non-transferable, revocable license to use, copy and modify the Software
-solely for noncommercial scientific research, education and personal study.
+The platform is designed to capture instrument readings, preserve measurement history, identify changes in recorded data, and provide independently timestamped records through an external timestamp authority.
 
-4. COMMERCIAL USE PROHIBITED. No commercial use is permitted without the
-Licensor's prior written consent, signed by the Licensor. Commercial use
-includes selling, renting, sublicensing or hosting the Software for a fee;
-including it in a product or paid service; using it in paid consulting,
-testing, monitoring or investigation; and any use by or for a for-profit
-organization in the course of its business.
+---
 
-5. REDISTRIBUTION. You may share copies, modified or not, only free of
-charge, only under this License, and only if every copy keeps this full
-License text, all copyright notices and the file headers. You may not remove,
-alter or relicense them.
+## Core Capabilities
 
-6. MODIFICATIONS. Modified files must state prominently who changed them,
-when, and what was changed. Modified versions must not be presented as the
-original or as endorsed by the Licensor.
+### 1. Live Geiger Monitoring
 
-7. ATTRIBUTION. Publications, presentations, datasets and reports that rely
-on the Software must credit "CTW Geiger Scope, Christopher T. Williams" and
-state the version used and any modifications. Your own measurement data and
-results remain yours.
+- Continuous FS-5000 serial instrument communication.
+- Live radiation-rate acquisition in µSv/h.
+- Counts-per-second (CPS) and counts-per-minute (CPM) reporting.
+- Real-time measurement display.
+- Automated instrument detection.
+- Session-based measurement logging.
 
-8. RESERVATION OF RIGHTS. All rights not expressly granted are reserved. No
-trademark license is granted, and no patent license is granted by
-implication, estoppel or otherwise.
+### 2. CTW Geiger Scope Live Interface
 
-9. NOT A CERTIFIED INSTRUMENT. The Software is research software. It is not
-certified for radiation protection, safety, medical, regulatory or
-evidentiary use. Do not rely on it to protect life, health or property. You
-are responsible for calibration and for validating all results.
+The integrated web interface provides a real-time monitoring environment.
 
-10. NO WARRANTY. THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE",
-WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE, ACCURACY AND NONINFRINGEMENT.
+- Live Geiger measurement visualization.
+- WebSocket-based data broadcasting.
+- HTTP dashboard delivery.
+- Unified Geiger and SDR data presentation.
+- Simultaneous monitoring of available instrument data streams.
 
-11. LIMITATION OF LIABILITY. TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE
-LICENSOR IS NOT LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
-CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR LOSS OF DATA, PROFIT OR USE,
-ARISING FROM THE SOFTWARE OR THIS LICENSE, UNDER ANY THEORY.
+**Dashboard:** `http://192.168.1.109:8088/`
 
-12. TERMINATION. Your rights end automatically if you breach this License.
-You must then stop using the Software and destroy your copies. Sections 4 and
-8 through 14 survive termination.
+**WebSocket:** `ws://192.168.1.109:8765`
 
-13. ENFORCEMENT AND LAW. Breach may cause irreparable harm, and the Licensor
-may seek injunctive relief in addition to other remedies. California law
-governs, without regard to conflict of law rules. Where jurisdiction allows,
-disputes are heard in the state or federal courts serving Riverside County,
-California.
+### 3. Tamper-Evident Forensic Logging
 
-14. GENERAL. If any provision is unenforceable, the rest remains in effect.
-Failure to enforce a provision does not waive it. This is the entire license
-for the Software.
+CTW Geiger Scope incorporates a cryptographic integrity architecture designed to make unauthorized modifications to recorded measurement data detectable.
 
-Requests for written consent: https://github.com/xxxDEV1xxx
+The integrity system includes:
+
+- SHA-256 record hashing.
+- Sequential hash chaining between measurement records.
+- Previous-record hash references.
+- Cryptographic log-integrity verification.
+- Timestamped log manifests.
+- Manifest-to-manifest hash chaining.
+- External timestamp requests through FreeTSA.
+- Software-file fingerprints recorded in manifests.
+- Historical integrity verification.
+
+Each chained measurement record incorporates the preceding record's hash. This creates a verifiable sequence in which modification or removal of previously chained records produces an integrity-check failure.
+
+### 4. Independent Timestamp Anchoring
+
+The anchoring subsystem generates SHA-256 fingerprints of available measurement logs and software files.
+
+Manifest records include:
+
+- UTC creation time.
+- File names and relative paths.
+- File sizes.
+- SHA-256 file digests.
+- Previous manifest fingerprint.
+- System clock information.
+- Software fingerprints.
+
+The manifest is submitted to an external timestamp authority using an RFC 3161 timestamp request.
+
+Successful timestamp responses provide independent evidence that the submitted manifest existed in its recorded cryptographic form by the timestamp authority's issuance time.
+
+Anchoring runs automatically at configured intervals when enabled.
+
+Default interval: 600 seconds.
+
+### 5. Integrity Verification
+
+The verification subsystem checks:
+
+- Manifest-chain continuity.
+- Recorded file sizes.
+- SHA-256 file fingerprints.
+- Historical file integrity.
+- Serial-record hash-chain continuity.
+- External timestamp validity.
+
+Verification identifies missing files, modified records, broken hash chains, and invalid or unavailable timestamp evidence.
+
+### 6. Data Preservation
+
+The system maintains structured measurement records and cryptographic manifests.
+
+Recommended preservation practices include:
+
+- Retaining original measurement files.
+- Maintaining separate archival copies.
+- Preserving timestamp response files.
+- Periodically exporting anchor manifests.
+- Recording software versions and modifications.
+- Maintaining SHA-256 checksums of archival packages.
+
+---
+
+## System Architecture
+
+| Component | Function |
+|---|---|
+| `fs5000_serial.py` | Geiger instrument acquisition and serial logging |
+| `geiger_live_server.py` | HTTP and WebSocket services |
+| `geiger_web.html` | Live monitoring interface |
+| `run.py` | Unified application supervisor |
+| `anchor.py` | Cryptographic manifests and timestamp verification |
+| `data/` | Measurement records and runtime data |
+| `data/anchors/` | Integrity manifests and timestamp artifacts |
+
+## Starting the System
+
+From the project directory:
+
+```bash
+cd /data/sda4/geiger-portable
+.venv/bin/python -u run.py --web-host 0.0.0.0 --web-port 8088
 ```
 
-# CTW Geiger Scope
+The unified launcher starts the live server, serial acquisition process, and configured integrity-anchoring process.
 
-A browser-based Geiger counter scope, logger and signature ledger.
-Inventor: Christopher T. Williams
+Open the dashboard:
 
-## Quick start
-1. Install Python 3.9 or newer.
-2. Plug in the counter.
-3. Run `python3 run.py` (Windows: `python run.py`).
-4. Enter location and notes, or leave them blank, then press Enter to start.
-5. Open http://127.0.0.1:8088/ in a browser.
+`http://192.168.1.109:8088/`
 
-The first run needs internet access to install dependencies. Press Ctrl+C to stop.
-Pressing Enter while logging opens the annotation menu; logging continues.
+## Integrity Verification
 
-## Options
-| Option | Purpose |
-| --- | --- |
-| `--web-host IP` | Let other machines on your network view the scope |
-| `--web-port N` | Web port (default 8088) |
-| `--port NAME` | Serial port, such as COM4 or /dev/ttyUSB0 |
-| `--device NAME` | fs5000, gmc, radpro, mightyohm or radiacode |
-| `--baud N` | Override the serial speed |
-| `--cpm-per-usv N` | Override tube sensitivity (gmc and radpro) |
+Verify the available manifests and recorded measurement files:
 
-The data feed uses port 8765. There is no login, so only expose it on a trusted network.
+```bash
+python3 anchor.py --verify --cafile cacert.pem --untrusted tsa.crt
+```
 
-## Supported counters
-The Bosean FS-5000 (stock firmware) is detected automatically and is the only
-device the author's setup has been seen reading. GQ GMC, Rad Pro, MightyOhm and
-RadiaCode drivers are written from published protocols and are untested on
-hardware. RadiaCode needs `pip install radiacode`.
+Generate a new timestamped manifest:
 
-## Capabilities
-- Live dose rate, CPS, CPM and dose display with audible alarms.
-- Panorama view with a 1 to 60 minute span, drag to scroll and click to zoom.
-- History held on screen: up to one hour of samples.
-- CPS signature capture: a signature starts at the first nonzero reading and ends
-  after 4 zero readings in a row. Each records its start and end time.
-- Master ledger on disk that continues numbering across restarts.
-- Export as HTML: sort by time or value, select rows (click, Ctrl, Shift), and
-  build a movable, printable timeline with the gap between each signature.
-- Hash-chained time log. Check it at /api/sigmaster/verify and download it at
-  /api/sigmaster/timelog.
-- Raw session logs as compressed JSON lines with nanosecond timestamp fields.
+```bash
+python3 anchor.py
+```
 
-## Getting good results
-- Keep the computer clock synchronized before logging.
-- Keep one browser tab open on the scope. Signatures are recorded only while it
-  is open, and two tabs can create duplicates or repeated numbers.
-- Record a long background run at each location before judging any pattern.
-- Note location, placement and nearby sources in the annotation.
-- Keep original logs unchanged and work on copies.
-- Record the verify endpoint's head_hash somewhere off the machine.
+Run periodic anchoring:
 
-## Limits
+```bash
+python3 anchor.py --every 600
+```
 
-- Different tubes and detectors are not directly comparable.
-- On-screen threshold labels start SPIKE at 0.20 uSv/h; the server event
-  detector uses 0.27 uSv/h.
-- Saving source reference signatures needs an account system that is not included.
-- Sounds in this release are replacement tones.
+Preserve the complete `data/anchors/` directory, including manifest and timestamp response files.
+
+---
+
+## Scientific Data Integrity
+
+CTW Geiger Scope combines instrument acquisition with cryptographic data-integrity mechanisms.
+
+Its tamper-evident architecture provides a means of detecting changes to previously recorded and anchored information. Hash chaining establishes relationships between sequential records, while external timestamping provides an independently verifiable time reference for submitted manifests.
+
+Cryptographic integrity establishes whether recorded information has remained consistent with its original fingerprint. It does not independently establish the physical accuracy of a measurement or the authenticity of the original instrument input.
+
+## License
+
+CTW Geiger Scope is distributed under the **CTW Geiger Scope Scientific Use License, Version 1.0**.
+
+Permitted use is limited to noncommercial scientific research, education, and personal study, subject to the complete license terms.
+
+Commercial use requires prior written consent signed by the Licensor.
+
+The software is research software and is not certified for radiation protection, medical, regulatory, or safety applications. Users are responsible for appropriate calibration and validation.
+
+See `LICENSE.txt` for the complete license.
+
+**Requests for written consent:**  
+https://github.com/xxxDEV1xxx
+
+---
+
+**CTW Geiger Scope**  
+Christopher T. Williams  
+Copyright © 2026. All rights reserved.

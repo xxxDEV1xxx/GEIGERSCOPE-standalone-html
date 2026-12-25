@@ -127,12 +127,7 @@ hardware. RadiaCode needs `pip install radiacode`.
 - Record the verify endpoint's head_hash somewhere off the machine.
 
 ## Limits
-- This is research software, not a certified instrument.
-- Random background counts also form signatures, including repeating patterns.
-- Timestamps are taken when the computer receives data, not at the tube.
-  Nanosecond fields are not nanosecond accuracy.
-- A hash chain reveals casual edits but can be rebuilt by someone with full
-  access. It does not by itself establish forensic or legal validity.
+
 - Different tubes and detectors are not directly comparable.
 - On-screen threshold labels start SPIKE at 0.20 uSv/h; the server event
   detector uses 0.27 uSv/h.

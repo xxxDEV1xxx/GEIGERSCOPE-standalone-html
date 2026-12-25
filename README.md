@@ -162,6 +162,20 @@ Its tamper-evident architecture provides a means of detecting changes to previou
 
 Cryptographic integrity establishes whether recorded information has remained consistent with its original fingerprint. It does not independently establish the physical accuracy of a measurement or the authenticity of the original instrument input.
 
+## Compatibility
+can support five device families. Each reports data differently:
+
+Choice	CPS	CPM	µSv/h	Time
+FS-5000 stock	from device	from device	from device	host clock
+GQ GMC	from device	last 60 s of CPS	device calibration points	host clock
+Rad Pro firmware	pulse count difference	device rate	rate ÷ tube sensitivity	host clock, device time also saved
+MightyOhm	from device	from device	from device	host clock
+RadiaCode	count rate, rounded	count rate × 60	dose rate × 10,000	host clock
+GQ GMC: newer models return 4 bytes for CPS where older ones return 2, and the driver detects which. Calibration is stored on the counter as three points. gqelectronicsllc github
+Rad Pro is replacement firmware for several counters, including the FS-5000. It uses 115200 baud text commands, with sensitivity in cpm per µSv/h. github
+MightyOhm sends CSV lines with CPS, CPM, uSv/hr and a mode. github
+RadiaCode connects through the cdump Python library, and its dose rate needs the ×10,000 conversion. github registry.platformio.org
+
 ## License
 
 CTW Geiger Scope is distributed under the **CTW Geiger Scope Scientific Use License, Version 1.0**.
